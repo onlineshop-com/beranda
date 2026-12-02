@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K-STORE — Panel Admin & Owner</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#FAFAF8;--card:#FFFFFF;--text:#17171A;--muted:#7A7A82;--line:#ECECEA;--primary:#FF4D8D;--secondary:#17171A;--soft:#F1F1EF}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text)}
+  h1,h2,h3{font-family:'Sora',sans-serif;letter-spacing:-.4px}
+  .wrap{max-width:1180px;margin:auto;padding:24px 20px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .panel{background:#fff;border:1px solid var(--line);padding:22px;border-radius:20px;margin:16px 0}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+  .tabs button,.btn{border:1px solid var(--line);padding:10px 16px;border-radius:100px;background:#fff;color:var(--text);cursor:pointer;font-weight:700;font-size:13px;font-family:inherit;transition:.18s}
+  .tabs button.active,.btn-dark{background:var(--secondary);color:#fff;border-color:var(--secondary)}
+  .btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .btn-danger{background:#dc2626;color:#fff;border-color:#dc2626}
+  .btn-warning{background:#d97706;color:#fff;border-color:#d97706}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .muted{color:var(--muted);font-size:13px}
+  .field{margin:10px 0}
+  .field label{display:block;font-size:12.5px;font-weight:700;margin-bottom:5px}
+  .field input,.field textarea,.field select,.table select{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;font-family:inherit;font-size:13.5px;outline:none}
+  .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--primary)}
+  .field textarea{min-height:80px;resize:vertical}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .table-wrap{width:100%;overflow-x:auto;margin-top:12px}
+  .table{width:100%;border-collapse:collapse}
+  .table th,.table td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}
+  .table th{font-size:11.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+  .table img{width:46px;height:46px;object-fit:cover;border-radius:10px}
+  .hidden{display:none!important}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .status{padding:12px 15px;background:var(--soft);border:1px solid var(--line);border-radius:14px;margin:12px 0;font-size:13px;white-space:pre-wrap}
+  .status.error{background:#fff1f2;color:#be123c;border-color:#fecdd3}
+  .status.success{background:#ecfdf5;color:#15803d;border-color:#bbf7d0}
+  .preview{max-width:140px;max-height:90px;object-fit:contain;display:block;margin:8px 0;border-radius:10px}
+  .actions{display:flex;gap:6px;flex-wrap:wrap}
+  .section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .role-badge{display:inline-block;padding:4px 12px;border-radius:100px;font-size:11.5px;font-weight:700;background:var(--soft);color:var(--primary);margin-left:8px}
+  .role-badge.owner{background:#fef3c7;color:#b45309}
+  .pwd-pill{font-family:monospace;background:var(--soft);padding:4px 8px;border-radius:8px;font-size:12.5px;display:inline-block;margin-right:6px}
+  .preset-grid{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+  .preset-btn{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:100px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:7px}
+  .swatch{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid #ddd}
+  @media(max-width:600px){.wrap{padding:14px}.panel{padding:16px}.table{min-width:720px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <div>
+      <h1 style="font-size:24px">Panel Admin & Owner <span id="roleBadge" class="role-badge hidden"></span></h1>
+      <div id="roleSubtitle" class="muted" style="margin-top:4px">Kelola produk, logo, tema, promo, pembayaran, dan pesanan.</div>
+    </div>
+    <button id="logoutBtn" class="btn btn-danger hidden" type="button" onclick="logout()">Logout</button>
+  </div>
+
+  <div id="status" class="status">Menyiapkan panel admin...</div>
+
+  <!-- LOGIN -->
+  <section id="loginPanel" class="panel" style="max-width:480px;margin:30px auto">
+    <h2 style="font-size:20px;margin-bottom:6px">Login Admin / Owner</h2>
+    <p class="muted" style="margin-bottom:14px">Masuk menggunakan akun Admin E-Commerce atau Owner.</p>
+    <form id="loginForm">
+      <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <button id="loginBtn" class="btn btn-dark" style="width:100%;margin-top:8px" type="submit">Masuk ke Dashboard</button>
+    </form>
+  </section>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="hidden">
+    <div class="tabs">
+      <button class="active" data-tab="products" type="button" onclick="tab('products',this)">Produk</button>
+      <button data-tab="settings" type="button" onclick="tab('settings',this)">Logo & Tema</button>
+      <button data-tab="promos" type="button" onclick="tab('promos',this)">Kode Promo (10%)</button>
+      <button data-tab="payments" type="button" onclick="tab('payments',this)">Pembayaran</button>
+      <button data-tab="orders" type="button" onclick="tab('orders',this)">Pesanan Masuk</button>
+      <button id="accountsTabBtn" class="hidden" data-tab="accounts" type="button" onclick="tab('accounts',this)">Manajemen Akun Pelanggan 🔒</button>
+    </div>
+
+    <!-- A. KELOLA PRODUK -->
+    <section id="products" class="panel">
+      <div class="section-head">
+        <h2>Kelola Produk</h2>
+        <button class="btn btn-primary" type="button" onclick="newProduct()">+ Tambah Produk</button>
+      </div>
+      <div id="productForm" class="hidden" style="padding:16px;background:var(--bg);border-radius:16px;margin-bottom:16px;border:1px solid var(--line)">
+        <h3 id="formTitle" style="margin-bottom:10px">Tambah Produk</h3>
+        <input id="pId" type="hidden">
+        <div class="grid">
+          <div class="field"><label for="pName">Nama produk *</label><input id="pName" required></div>
+          <div class="field"><label for="pCategory">Kategori</label><input id="pCategory" placeholder="Album / Lightstick / Fashion"></div>
+          <div class="field"><label for="pPrice">Harga jual (Rp) *</label><input id="pPrice" type="number" min="0" step="1" required></div>
+          <div class="field"><label for="pOld">Harga coret (Rp)</label><input id="pOld" type="number" min="0" step="1"></div>
+          <div class="field"><label for="pStock">Stok</label><input id="pStock" type="number" min="0" step="1" value="10"></div>
+          <div class="field"><label for="pRating">Rating (0 - 5)</label><input id="pRating" type="number" min="0" max="5" step="0.1" value="5"></div>
+        </div>
+        <div class="field"><label for="pDescription">Deskripsi produk</label><textarea id="pDescription"></textarea></div>
+        <div class="field">
+          <label for="pImageFile">Upload foto produk</label>
+          <input id="pImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+          <input id="pImage" placeholder="atau tempel URL gambar https://..." style="margin-top:6px">
+        </div>
+        <img id="pPreview" class="preview" alt="">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:10px 0">
+          <input id="pActive" type="checkbox" checked> Aktifkan (tampilkan produk di etalase)
+        </label>
+        <div class="row">
+          <button class="btn btn-dark" type="button" onclick="saveProduct()">Simpan Produk</button>
+          <button class="btn" type="button" onclick="cancelProduct()">Batal</button>
+        </div>
+      </div>
+      <div id="productsTable"></div>
+    </section>
+
+    <!-- B. LOGO & TEMA -->
+    <section id="settings" class="panel hidden">
+      <h2>Logo, Pengumuman & Tema Website</h2>
+      <div class="grid">
+        <div class="field"><label for="sName">Nama toko</label><input id="sName" placeholder="K-STORE"></div>
+        <div class="field"><label for="sAnnouncement">Pengumuman top bar berjalan</label><input id="sAnnouncement" placeholder="FREE SHIPPING • 100% OFFICIAL MERCH"></div>
+        <div class="field"><label for="sSpeed">Kecepatan top bar berjalan (detik per putaran, makin kecil makin cepat)</label><input id="sSpeed" type="number" min="5" max="60" value="22"></div>
+      </div>
+
+      <div style="margin-top:12px">
+        <label style="font-size:12.5px;font-weight:700">Preset Tema Solid (Bukan Gradasi)</label>
+        <div class="preset-grid">
+          <button type="button" class="preset-btn" onclick="applyPreset('#FF4D8D','#17171A','#FFFFFF')"><span class="swatch" style="background:#FF4D8D"></span> Pink - Putih</button>
+          <button type="button" class="preset-btn" onclick="applyPreset('#7B2FF7','#17171A','#FFFFFF')"><span class="swatch" style="background:#7B2FF7"></span> Ungu - Putih</button>
+          <button type="button" class="preset-btn" onclick="applyPreset('#17171A','#17171A','#FFFFFF')"><span class="swatch" style="background:#17171A"></span> Hitam - Putih</button>
+          <button type="button" class="preset-btn" onclick="applyPreset('#0284C7','#0F172A','#FFFFFF')"><span class="swatch" style="background:#0284C7"></span> Biru - Putih</button>
+          <button type="button" class="preset-btn" onclick="applyPreset('#16A34A','#14532D','#FFFFFF')"><span class="swatch" style="background:#16A34A"></span> Hijau - Putih</button>
+          <button type="button" class="preset-btn" onclick="applyPreset('#E11D48','#18181B','#FFF1F2')"><span class="swatch" style="background:#E11D48"></span> Merah - Soft Pink</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="field"><label for="sPrimary">Warna utama (otomatis ikut warna logo saat upload)</label><input id="sPrimary" type="color" value="#FF4D8D"></div>
+        <div class="field"><label for="sSecondary">Warna sekunder (otomatis ikut warna logo saat upload)</label><input id="sSecondary" type="color" value="#17171A"></div>
+        <div class="field"><label for="sPage">Warna latar website (otomatis ikut warna logo saat upload)</label><input id="sPage" type="color" value="#FAFAF8"></div>
+        <div class="field">
+          <label for="sLogoFile">Upload logo toko (ekstrak warna otomatis)</label>
+          <input id="sLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+          <input id="sLogo" placeholder="atau URL logo https://..." style="margin-top:6px">
+        </div>
+      </div>
+      <img id="sLogoPreview" class="preview" alt="">
+      <div class="row" style="margin-top:12px">
+        <button class="btn btn-dark" type="button" onclick="saveSettings()">Simpan Pengaturan</button>
+        <button class="btn" type="button" onclick="resetLogo()">Reset Logo</button>
+        <button class="btn" type="button" onclick="resetTheme()">Reset Tema</button>
+        <button class="btn btn-danger" type="button" onclick="resetAppearance()">Reset Seluruh Tampilan</button>
+      </div>
+    </section>
+
+    <!-- PROMO CODE GENERATOR (DISKON 10%) -->
+    <section id="promos" class="panel hidden">
+      <div class="section-head">
+        <div>
+          <h2>Kode Promo Diskon 10%</h2>
+          <p class="muted">Generate kode promo acak atau buat manual agar pelanggan mendapat diskon 10% saat checkout.</p>
+        </div>
+        <button class="btn btn-primary" type="button" onclick="generatePromoCode()">⚡ Generate Kode Promo 10%</button>
+      </div>
+      <div class="row" style="max-width:480px;margin:12px 0">
+        <input id="customPromoCode" class="inp" style="padding:10px 14px;border:1px solid var(--line);border-radius:12px;flex:1" placeholder="Atau ketik kode promo manual (mis. ARMY10)">
+        <button class="btn btn-dark" type="button" onclick="createManualPromo()">Simpan Kode</button>
+      </div>
+      <div id="promosTable"></div>
+    </section>
+
+    <!-- C. PEMBAYARAN -->
+    <section id="payments" class="panel hidden">
+      <div class="section-head">
+        <div>
+          <h2>Metode Pembayaran (QRIS, E-Wallet & Transfer Bank)</h2>
+          <p class="muted">Tambahkan QRIS, DANA, GoPay, OVO, ShopeePay, dan Transfer Bank.</p>
+        </div>
+        <button class="btn btn-primary" type="button" onclick="newPayment()">+ Tambah Metode</button>
+      </div>
+
+      <div id="paymentForm" class="hidden" style="padding:16px;background:var(--bg);border-radius:16px;margin:14px 0;border:1px solid var(--line)">
+        <input id="payId" type="hidden">
+        <div class="grid">
+          <div class="field">
+            <label for="payPreset">Pilih cepat metode populer</label>
+            <select id="payPreset" onchange="fillPaymentPreset()">
+              <option value="">-- Pilih Preset / Custom --</option>
+              <option value="QRIS|qris">QRIS All Payment</option>
+              <option value="DANA|ewallet">DANA</option>
+              <option value="GoPay|ewallet">GoPay</option>
+              <option value="OVO|ewallet">OVO</option>
+              <option value="ShopeePay|ewallet">ShopeePay</option>
+              <option value="Transfer Bank BCA|bank_transfer">Transfer Bank BCA</option>
+              <option value="Transfer Bank BRI|bank_transfer">Transfer Bank BRI</option>
+              <option value="Transfer Bank Mandiri|bank_transfer">Transfer Bank Mandiri</option>
+              <option value="Transfer Bank BNI|bank_transfer">Transfer Bank BNI</option>
+            </select>
+          </div>
+          <div class="field"><label for="payName">Nama metode *</label><input id="payName" placeholder="Contoh: QRIS / DANA / BCA"></div>
+          <div class="field">
+            <label for="payType">Jenis *</label>
+            <select id="payType">
+              <option value="qris">QRIS</option>
+              <option value="ewallet">E-Wallet (DANA / GoPay / OVO / ShopeePay)</option>
+              <option value="bank_transfer">Transfer Bank</option>
+              <option value="other">Lainnya</option>
+            </select>
+          </div>
+          <div class="field"><label for="payAccount">Nomor Rekening / Nomor E-Wallet</label><input id="payAccount" placeholder="Contoh: 081234567890"></div>
+          <div class="field"><label for="payHolder">Nama Pemilik Rekening</label><input id="payHolder" placeholder="Contoh: K-STORE Indonesia"></div>
+          <div class="field"><label for="paySort">Urutan tampil</label><input id="paySort" type="number" value="0"></div>
+        </div>
+        <div class="field">
+          <label for="payFile">Upload gambar QRIS / Logo</label>
+          <input id="payFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+          <input id="payImage" placeholder="atau URL gambar QRIS https://..." style="margin-top:6px">
+        </div>
+        <div class="field"><label for="payInstructions">Instruksi pembayaran</label><textarea id="payInstructions" placeholder="Scan QRIS atau transfer sesuai nominal total, lalu konfirmasi bukti ke WhatsApp admin."></textarea></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:10px 0">
+          <input id="payActive" type="checkbox" checked> Aktifkan metode pembayaran ini
+        </label>
+        <div class="row">
+          <button class="btn btn-dark" type="button" onclick="savePayment()">Simpan Metode</button>
+          <button class="btn" type="button" onclick="cancelPayment()">Batal</button>
+        </div>
+      </div>
+
+      <div id="paymentsTable"></div>
+    </section>
+
+    <!-- D. PESANAN MASUK -->
+    <section id="orders" class="panel hidden">
+      <div class="section-head">
+        <h2>Pesanan Masuk</h2>
+        <button class="btn" type="button" onclick="loadOrders()">↻ Muat Ulang Daftar Pesanan</button>
+      </div>
+      <div id="ordersTable"></div>
+    </section>
+
+    <!-- KHUSUS OWNER (ADMIN 2): MANAJEMEN AKUN PELANGGAN -->
+    <section id="accounts" class="panel hidden">
+      <div class="section-head">
+        <div>
+          <h2>Manajemen Akun Pelanggan (Khusus Owner)</h2>
+          <p class="muted">Lihat data email, nama, nomor HP, informasi password tersimpan, dan reset password pelanggan secara acak.</p>
+        </div>
+        <button class="btn" type="button" onclick="loadAccounts()">↻ Muat Ulang Data Akun</button>
+      </div>
+      <div class="field" style="max-width:400px">
+        <input id="accountSearch" placeholder="Cari akun berdasarkan email, nama, atau nomor HP..." oninput="renderAccountsTable()">
+      </div>
+      <div id="resetResultBanner" class="status success hidden"></div>
+      <div id="accountsTable"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+'use strict';
+const SUPABASE_URL = 'https://ammxzdaphyzwinnymjyl.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_fuhRQulinzirM2h4xaUF_g_MZu9lhe4';
+const ADMIN_UID = '9aa9ef9f-3705-48d3-94b9-31cadddfca8d';
+const OWNER_UID = '4c658e0a-1993-45ec-9295-883f45d0cb0a';
+
+let sb = null, sdkPromise = null, currentUser = null, currentRole = null, allAccounts = [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = v => 'Rp ' + Math.round(Number(v || 0)).toLocaleString('id-ID');
+
+async function loadSupabaseSdk() {
+  if (window.supabase?.createClient) return true;
+  if (sdkPromise) return sdkPromise;
+  sdkPromise = (async () => {
+    const urls = ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2', 'https://unpkg.com/@supabase/supabase-js@2'];
+    for (const url of urls) {
+      try {
+        await new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          const t = setTimeout(() => { s.remove(); reject(new Error('Timeout')); }, 10000);
+          s.src = url; s.async = true;
+          s.onload = () => { clearTimeout(t); resolve(); };
+          s.onerror = () => { clearTimeout(t); s.remove(); reject(new Error('CDN Error')); };
+          document.head.appendChild(s);
+        });
+        if (window.supabase?.createClient) return true;
+      } catch (e) {}
+    }
+    throw new Error('Library Supabase gagal dimuat.');
+  })();
+  return sdkPromise;
+}
+
+function msg(text, type = 'info') {
+  const el = $('status');
+  el.textContent = text;
+  el.className = 'status' + (type === 'error' ? ' error' : type === 'success' ? ' success' : '');
+}
+
+function errText(e) {
+  return [e?.message || 'Kesalahan tidak diketahui', e?.code ? `Kode: ${e.code}` : '', e?.details ? `Detail: ${e.details}` : ''].filter(Boolean).join(' | ');
+}
+
+async function requireConfig() {
+  try { await loadSupabaseSdk(); } catch (e) { msg(e.message, 'error'); return false; }
+  if (!sb) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+  return true;
+}
+
+async function login() {
+  if (!await requireConfig()) return;
+  const email = $('email').value.trim().toLowerCase();
+  const password = $('password').value;
+  if (!email || !password) return msg('Email dan password wajib diisi.', 'error');
+  $('loginBtn').disabled = true; $('loginBtn').textContent = 'Memproses...';
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    currentUser = data.user;
+    await checkAdmin();
+  } catch (e) {
+    msg('Login gagal: ' + errText(e), 'error');
+  } finally {
+    $('loginBtn').disabled = false; $('loginBtn').textContent = 'Masuk ke Dashboard';
+  }
+}
+
+async function checkAdmin() {
+  if (!currentUser) return false;
+  try {
+    const { data } = await sb.from('profiles').select('role').eq('id', currentUser.id).maybeSingle();
+    let role = data?.role;
+    if (currentUser.id === OWNER_UID || currentUser.email === 'owner@onlineshop.id') role = 'owner';
+    else if (currentUser.id === ADMIN_UID || currentUser.email === 'admin@kpopyours.com') role = role || 'admin';
+
+    if (role !== 'admin' && role !== 'owner') {
+      await sb.auth.signOut();
+      currentUser = null;
+      msg('Akses ditolak: Akun ini bukan Admin maupun Owner.', 'error');
+      return false;
+    }
+
+    currentRole = role;
+    $('loginPanel').classList.add('hidden');
+    $('dashboard').classList.remove('hidden');
+    $('logoutBtn').classList.remove('hidden');
+
+    const badge = $('roleBadge');
+    badge.classList.remove('hidden', 'owner');
+    if (role === 'owner') {
+      badge.textContent = 'ADMIN 2 — OWNER (AKSES PENUH + AKUN)';
+      badge.classList.add('owner');
+      $('roleSubtitle').textContent = 'Akses Owner: Produk, Tema, Promo, Pembayaran, Pesanan, & Manajemen Akun Pelanggan.';
+      $('accountsTabBtn').classList.remove('hidden');
+    } else {
+      badge.textContent = 'ADMIN 1 — E-COMMERCE';
+      $('roleSubtitle').textContent = 'Akses Admin: Kelola Produk, Logo & Tema, Promo, Pembayaran, dan Pesanan.';
+      $('accountsTabBtn').classList.add('hidden');
+    }
+
+    msg('Berhasil masuk sebagai ' + (role === 'owner' ? 'Owner' : 'Admin') + ' (' + currentUser.email + ')', 'success');
+    await refreshDashboard();
+    return true;
+  } catch (e) {
+    msg('Pemeriksaan akses gagal: ' + errText(e), 'error');
+    return false;
+  }
+}
+
+async function logout() {
+  await sb.auth.signOut();
+  location.reload();
+}
+
+function tab(id, btn) {
+  document.querySelectorAll('#dashboard>section').forEach(x => x.classList.add('hidden'));
+  $(id).classList.remove('hidden');
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+async function refreshDashboard() {
+  const tasks = [loadProducts(), loadSettings(), loadPromos(), loadPayments(), loadOrders()];
+  if (currentRole === 'owner') tasks.push(loadAccounts());
+  await Promise.allSettled(tasks);
+}
+
+async function upload(file, folder) {
+  if (!file) return null;
+  if (!file.type.startsWith('image/')) throw new Error('File harus berupa gambar.');
+  if (file.size > 5 * 1024 * 1024) throw new Error('Ukuran maksimal 5 MB.');
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+  const { error } = await sb.storage.from('store-assets').upload(path, file, { upsert: false, contentType: file.type });
+  if (error) throw error;
+  const { data } = sb.storage.from('store-assets').getPublicUrl(path);
+  return data?.publicUrl || null;
+}
+
+/* A. PRODUK */
+async function loadProducts() {
+  const { data, error } = await sb.from('products').select('*').order('created_at', { ascending: false });
+  if (error) return msg('Gagal memuat produk: ' + errText(error), 'error');
+  const rows = data || [];
+  $('productsTable').innerHTML = rows.length ? `<div class="table-wrap"><table class="table">
+    <thead><tr><th>Foto</th><th>Produk</th><th>Harga</th><th>Stok</th><th>Rating</th><th>Status</th><th>Aksi</th></tr></thead>
+    <tbody>${rows.map(p => `<tr>
+      <td>${p.image_url ? `<img src="${esc(p.image_url)}">` : '-'}</td>
+      <td><b>${esc(p.name)}</b><br><small class="muted">${esc(p.category || '-')}</small></td>
+      <td>${money(p.price)}${p.old_price ? `<br><s class="muted">${money(p.old_price)}</s>` : ''}</td>
+      <td>${Number(p.stock || 0)}</td>
+      <td>⭐ ${Number(p.rating || 5).toFixed(1)}</td>
+      <td>${p.is_active ? '<span style="color:#16a34a;font-weight:700">Aktif</span>' : '<span class="muted">Disembunyikan</span>'}</td>
+      <td><div class="actions">
+        <button class="btn" type="button" onclick="editProduct('${esc(p.id)}')">Edit</button>
+        <button class="btn" type="button" onclick="toggleProductActive('${esc(p.id)}',${!p.is_active})">${p.is_active ? 'Sembunyikan' : 'Tampilkan'}</button>
+        <button class="btn btn-danger" type="button" onclick="deleteProduct('${esc(p.id)}')">Hapus</button>
+      </div></td>
+    </tr>`).join('')}</tbody>
+  </table></div>` : '<p class="muted">Belum ada produk.</p>';
+}
+
+function newProduct() {
+  $('productForm').classList.remove('hidden');
+  $('formTitle').textContent = 'Tambah Produk Baru';
+  ['pId', 'pName', 'pCategory', 'pPrice', 'pOld', 'pDescription', 'pImage'].forEach(id => $(id).value = '');
+  $('pStock').value = 10; $('pRating').value = 5; $('pActive').checked = true;
+  $('pImageFile').value = ''; $('pPreview').removeAttribute('src');
+}
+
+async function editProduct(id) {
+  const { data, error } = await sb.from('products').select('*').eq('id', id).single();
+  if (error) return msg('Gagal memuat detail produk: ' + errText(error), 'error');
+  $('productForm').classList.remove('hidden');
+  $('formTitle').textContent = 'Edit Produk';
+  $('pId').value = data.id;
+  $('pName').value = data.name || '';
+  $('pCategory').value = data.category || '';
+  $('pPrice').value = data.price ?? '';
+  $('pOld').value = data.old_price ?? '';
+  $('pStock').value = data.stock ?? 0;
+  $('pRating').value = data.rating ?? 5;
+  $('pDescription').value = data.description || '';
+  $('pImage').value = data.image_url || '';
+  $('pPreview').src = data.image_url || '';
+  $('pActive').checked = !!data.is_active;
+}
+
+function cancelProduct() { $('productForm').classList.add('hidden'); }
+
+async function saveProduct() {
+  try {
+    const name = $('pName').value.trim();
+    const price = Number($('pPrice').value);
+    if (!name || !Number.isFinite(price) || price < 0) return msg('Nama produk dan harga jual valid wajib diisi.', 'error');
+    let img = $('pImage').value.trim();
+    if ($('pImageFile').files[0]) img = await upload($('pImageFile').files[0], 'products');
+    const oldVal = $('pOld').value;
+    const payload = {
+      name,
+      category: $('pCategory').value.trim() || null,
+      price,
+      old_price: oldVal === '' ? null : Number(oldVal),
+      stock: Number($('pStock').value) || 0,
+      rating: Number($('pRating').value) || 5,
+      description: $('pDescription').value.trim() || null,
+      image_url: img || null,
+      is_active: $('pActive').checked,
+      updated_at: new Date().toISOString()
+    };
+    const id = $('pId').value;
+    const res = id ? await sb.from('products').update(payload).eq('id', id) : await sb.from('products').insert(payload);
+    if (res.error) throw res.error;
+    cancelProduct();
+    await loadProducts();
+    msg('Produk berhasil disimpan.', 'success');
+  } catch (e) {
+    msg('Gagal menyimpan produk: ' + errText(e), 'error');
+  }
+}
+
+async function toggleProductActive(id, nextState) {
+  const { error } = await sb.from('products').update({ is_active: nextState }).eq('id', id);
+  if (error) return msg('Gagal mengubah status produk: ' + errText(error), 'error');
+  await loadProducts();
+  msg('Status tampilan produk diperbarui.', 'success');
+}
+
+async function deleteProduct(id) {
+  if (!confirm('Hapus produk ini secara permanen?')) return;
+  const { error } = await sb.from('products').delete().eq('id', id);
+  if (error) return msg('Gagal menghapus produk: ' + errText(error), 'error');
+  await loadProducts();
+  msg('Produk dihapus.', 'success');
+}
+
+/* B. LOGO & TEMA + AUTO EXTRACT WARNA LOGO */
+function rgbToHex(r, g, b) {
+  return '#' + [r, g, b].map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('');
+}
+
+function extractColorsFromLogo(file) {
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const size = 64;
+    canvas.width = size; canvas.height = size;
+    ctx.drawImage(img, 0, 0, size, size);
+    const data = ctx.getImageData(0, 0, size, size).data;
+
+    const buckets = {};
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+      if (a < 150) continue;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      if (max > 242 && min > 242) continue; // abaikan putih polos background
+      const key = `${Math.round(r / 24) * 24},${Math.round(g / 24) * 24},${Math.round(b / 24) * 24}`;
+      if (!buckets[key]) buckets[key] = { count: 0, r: 0, g: 0, b: 0, sat: max - min };
+      buckets[key].count++;
+      buckets[key].r += r; buckets[key].g += g; buckets[key].b += b;
+    }
+
+    const sorted = Object.values(buckets).sort((a, b) => (b.count * (1 + b.sat / 120)) - (a.count * (1 + a.sat / 120)));
+    if (sorted.length) {
+      const p1 = sorted[0];
+      const primaryHex = rgbToHex(p1.r / p1.count, p1.g / p1.count, p1.b / p1.count);
+      $('sPrimary').value = primaryHex;
+
+      const p2 = sorted[1] || sorted[0];
+      const secondaryHex = sorted[1]
+        ? rgbToHex(p2.r / p2.count, p2.g / p2.count, p2.b / p2.count)
+        : '#17171A';
+      $('sSecondary').value = secondaryHex;
+
+      // Warna latar lembut yang harmonis dengan warna logo
+      const bgHex = rgbToHex(
+        245 + ((p1.r / p1.count) - 245) * 0.05,
+        245 + ((p1.g / p1.count) - 245) * 0.05,
+        245 + ((p1.b / p1.count) - 245) * 0.05
+      );
+      $('sPage').value = bgHex;
+      msg('Warna utama, sekunder, dan latar website otomatis disesuaikan dengan logo yang diupload!', 'success');
+    }
+  };
+  img.src = URL.createObjectURL(file);
+}
+
+function applyPreset(primary, secondary, page) {
+  $('sPrimary').value = primary;
+  $('sSecondary').value = secondary;
+  $('sPage').value = page;
+  msg('Preset tema solid dipilih. Klik "Simpan Pengaturan" untuk menerapkan ke toko.', 'info');
+}
+
+async function loadSettings() {
+  const { data } = await sb.from('store_settings').select('*').eq('id', 1).maybeSingle();
+  if (!data) return;
+  $('sName').value = data.store_name || 'K-STORE';
+  $('sAnnouncement').value = data.announcement || '';
+  $('sSpeed').value = data.announcement_speed || 22;
+  $('sPrimary').value = data.primary_color || '#FF4D8D';
+  $('sSecondary').value = data.secondary_color || '#17171A';
+  $('sPage').value = data.page_color || '#FAFAF8';
+  $('sLogo').value = data.logo_url || '';
+  $('sLogoPreview').src = data.logo_url || '';
+}
+
+async function saveSettings() {
+  try {
+    let logo = $('sLogo').value.trim();
+    if ($('sLogoFile').files[0]) logo = await upload($('sLogoFile').files[0], 'branding');
+    const payload = {
+      id: 1,
+      store_name: $('sName').value.trim() || 'K-STORE',
+      announcement: $('sAnnouncement').value.trim() || null,
+      announcement_speed: Math.max(5, Math.min(60, Number($('sSpeed').value) || 22)),
+      primary_color: $('sPrimary').value,
+      secondary_color: $('sSecondary').value,
+      page_color: $('sPage').value,
+      logo_url: logo || null,
+      updated_at: new Date().toISOString()
+    };
+    const { error } = await sb.from('store_settings').upsert(payload, { onConflict: 'id' });
+    if (error) throw error;
+    $('sLogoFile').value = '';
+    $('sLogoPreview').src = logo || '';
+    msg('Pengaturan logo & tema berhasil disimpan.', 'success');
+  } catch (e) {
+    msg('Gagal menyimpan pengaturan: ' + errText(e), 'error');
+  }
+}
+
+async function resetLogo() {
+  if (!confirm('Reset logo ke default?')) return;
+  const { error } = await sb.from('store_settings').update({ logo_url: null }).eq('id', 1);
+  if (error) return msg('Gagal reset logo: ' + errText(error), 'error');
+  await loadSettings();
+  msg('Logo berhasil direset.', 'success');
+}
+
+async function resetTheme() {
+  if (!confirm('Reset warna tema ke default?')) return;
+  const { error } = await sb.from('store_settings').update({ primary_color: '#FF4D8D', secondary_color: '#17171A', page_color: '#FAFAF8' }).eq('id', 1);
+  if (error) return msg('Gagal reset tema: ' + errText(error), 'error');
+  await loadSettings();
+  msg('Tema warna berhasil direset.', 'success');
+}
+
+async function resetAppearance() {
+  if (!confirm('Reset seluruh tampilan (logo, warna, & kecepatan pengumuman) ke awal?')) return;
+  const { error } = await sb.from('store_settings').update({
+    logo_url: null,
+    primary_color: '#FF4D8D',
+    secondary_color: '#17171A',
+    page_color: '#FAFAF8',
+    announcement_speed: 22
+  }).eq('id', 1);
+  if (error) return msg('Gagal reset tampilan: ' + errText(error), 'error');
+  await loadSettings();
+  msg('Seluruh tampilan berhasil direset ke bawaan.', 'success');
+}
+
+/* KODE PROMO 10% */
+async function loadPromos() {
+  const { data, error } = await sb.from('promo_codes').select('*').order('created_at', { ascending: false });
+  if (error) return;
+  const rows = data || [];
+  $('promosTable').innerHTML = rows.length ? `<div class="table-wrap"><table class="table">
+    <thead><tr><th>Kode Promo</th><th>Diskon</th><th>Status</th><th>Aksi</th></tr></thead>
+    <tbody>${rows.map(c => `<tr>
+      <td><b class="pwd-pill">${esc(c.code)}</b></td>
+      <td>${Number(c.discount_percent || 10)}%</td>
+      <td>${c.is_active ? '<span style="color:#16a34a;font-weight:700">Aktif</span>' : '<span class="muted">Nonaktif</span>'}</td>
+      <td><div class="actions">
+        <button class="btn" type="button" onclick="togglePromo('${esc(c.id)}',${!c.is_active})">${c.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
+        <button class="btn btn-danger" type="button" onclick="deletePromo('${esc(c.id)}')">Hapus</button>
+      </div></td>
+    </tr>`).join('')}</tbody>
+  </table></div>` : '<p class="muted">Belum ada kode promo yang dibuat.</p>';
+}
+
+async function generatePromoCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let rand = 'PROMO-';
+  for (let i = 0; i < 6; i++) rand += chars[Math.floor(Math.random() * chars.length)];
+  const { error } = await sb.from('promo_codes').insert({ code: rand, discount_percent: 10, is_active: true });
+  if (error) return msg('Gagal generate kode promo: ' + errText(error), 'error');
+  await loadPromos();
+  msg('Kode promo diskon 10% berhasil digenerate: ' + rand, 'success');
+}
+
+async function createManualPromo() {
+  const code = $('customPromoCode').value.trim().toUpperCase();
+  if (!code) return msg('Masukkan kode promo terlebih dahulu.', 'error');
+  const { error } = await sb.from('promo_codes').insert({ code, discount_percent: 10, is_active: true });
+  if (error) return msg('Gagal menyimpan kode promo: ' + errText(error), 'error');
+  $('customPromoCode').value = '';
+  await loadPromos();
+  msg('Kode promo ' + code + ' berhasil disimpan.', 'success');
+}
+
+async function togglePromo(id, active) {
+  await sb.from('promo_codes').update({ is_active: active }).eq('id', id);
+  await loadPromos();
+}
+
+async function deletePromo(id) {
+  await sb.from('promo_codes').delete().eq('id', id);
+  await loadPromos();
+}
+
+/* C. PEMBAYARAN */
+function fillPaymentPreset() {
+  const val = $('payPreset').value;
+  if (!val) return;
+  const [name, type] = val.split('|');
+  $('payName').value = name;
+  $('payType').value = type;
+}
+
+async function loadPayments() {
+  const { data, error } = await sb.from('payment_methods').select('*').order('sort_order', { ascending: true });
+  if (error) return msg('Gagal memuat metode pembayaran: ' + errText(error), 'error');
+  const rows = data || [];
+  $('paymentsTable').innerHTML = rows.length ? `<div class="table-wrap"><table class="table">
+    <thead><tr><th>Metode</th><th>Jenis</th><th>Nomor Rekening / E-Wallet</th><th>QR</th><th>Status</th><th>Aksi</th></tr></thead>
+    <tbody>${rows.map(p => `<tr>
+      <td><b>${esc(p.name)}</b></td>
+      <td>${esc(p.type)}</td>
+      <td>${esc(p.account_number || '-')} ${p.account_holder ? `<br><small class="muted">a.n. ${esc(p.account_holder)}</small>` : ''}</td>
+      <td>${p.qr_image_url ? `<img src="${esc(p.qr_image_url)}">` : '-'}</td>
+      <td>${p.is_active ? '<span style="color:#16a34a;font-weight:700">Aktif</span>' : '<span class="muted">Nonaktif</span>'}</td>
+      <td><div class="actions">
+        <button class="btn" type="button" onclick="editPayment('${esc(p.id)}')">Edit</button>
+        <button class="btn" type="button" onclick="togglePaymentActive('${esc(p.id)}',${!p.is_active})">${p.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
+        <button class="btn btn-danger" type="button" onclick="deletePayment('${esc(p.id)}')">Hapus</button>
+      </div></td>
+    </tr>`).join('')}</tbody>
+  </table></div>` : '<p class="muted">Belum ada metode pembayaran.</p>';
+}
+
+function newPayment() {
+  $('paymentForm').classList.remove('hidden');
+  ['payId', 'payName', 'payAccount', 'payHolder', 'payImage', 'payInstructions'].forEach(id => $(id).value = '');
+  $('payPreset').value = ''; $('payType').value = 'qris'; $('paySort').value = 0; $('payActive').checked = true; $('payFile').value = '';
+}
+
+async function editPayment(id) {
+  const { data, error } = await sb.from('payment_methods').select('*').eq('id', id).single();
+  if (error) return msg('Gagal memuat metode: ' + errText(error), 'error');
+  $('paymentForm').classList.remove('hidden');
+  $('payId').value = data.id;
+  $('payName').value = data.name || '';
+  $('payType').value = data.type || 'other';
+  $('payAccount').value = data.account_number || '';
+  $('payHolder').value = data.account_holder || '';
+  $('paySort').value = data.sort_order ?? 0;
+  $('payImage').value = data.qr_image_url || '';
+  $('payInstructions').value = data.instructions || '';
+  $('payActive').checked = !!data.is_active;
+}
+
+function cancelPayment() { $('paymentForm').classList.add('hidden'); }
+
+async function savePayment() {
+  try {
+    const name = $('payName').value.trim();
+    if (!name) return msg('Nama metode pembayaran wajib diisi.', 'error');
+    let img = $('payImage').value.trim();
+    if ($('payFile').files[0]) img = await upload($('payFile').files[0], 'payments');
+    const payload = {
+      name,
+      type: $('payType').value,
+      account_number: $('payAccount').value.trim() || null,
+      account_holder: $('payHolder').value.trim() || null,
+      sort_order: Number($('paySort').value) || 0,
+      qr_image_url: img || null,
+      instructions: $('payInstructions').value.trim() || null,
+      is_active: $('payActive').checked
+    };
+    const id = $('payId').value;
+    const res = id ? await sb.from('payment_methods').update(payload).eq('id', id) : await sb.from('payment_methods').insert(payload);
+    if (res.error) throw res.error;
+    cancelPayment();
+    await loadPayments();
+    msg('Metode pembayaran berhasil disimpan.', 'success');
+  } catch (e) {
+    msg('Gagal menyimpan metode pembayaran: ' + errText(e), 'error');
+  }
+}
+
+async function togglePaymentActive(id, nextState) {
+  await sb.from('payment_methods').update({ is_active: nextState }).eq('id', id);
+  await loadPayments();
+}
+
+async function deletePayment(id) {
+  if (!confirm('Hapus metode pembayaran ini?')) return;
+  await sb.from('payment_methods').delete().eq('id', id);
+  await loadPayments();
+  msg('Metode pembayaran dihapus.', 'success');
+}
+
+/* D. PESANAN MASUK + HAPUS PESANAN */
+async function loadOrders() {
+  const { data, error } = await sb.from('orders').select('*, payment_methods(name)').order('created_at', { ascending: false }).limit(150);
+  if (error) return msg('Gagal memuat pesanan: ' + errText(error), 'error');
+  const rows = data || [];
+  $('ordersTable').innerHTML = rows.length ? `<div class="table-wrap"><table class="table">
+    <thead><tr><th>Kode Order</th><th>Pelanggan & Kontak</th><th>Total</th><th>Metode Bayar</th><th>Status Pesanan</th><th>Status Bayar</th><th>Aksi</th></tr></thead>
+    <tbody>${rows.map(o => {
+      const payLabel = o.payment_method_name || o.payment_methods?.name || '-';
+      return `<tr>
+        <td><b>${esc(o.order_number)}</b><br><small class="muted">${o.created_at ? new Date(o.created_at).toLocaleString('id-ID') : '-'}</small></td>
+        <td><b>${esc(o.customer_name)}</b><br>HP: ${esc(o.phone || '-')}<br><small class="muted">${esc(o.address || '')}</small></td>
+        <td><b>${money(o.total)}</b></td>
+        <td>${esc(payLabel)}</td>
+        <td><select onchange="updateOrder('${esc(o.id)}','status',this.value)">
+          <option value="new" ${o.status==='new'?'selected':''}>New</option>
+          <option value="processing" ${o.status==='processing'?'selected':''}>Processing</option>
+          <option value="shipped" ${o.status==='shipped'?'selected':''}>Shipped</option>
+          <option value="completed" ${o.status==='completed'?'selected':''}>Completed</option>
+          <option value="cancelled" ${o.status==='cancelled'?'selected':''}>Cancelled</option>
+        </select></td>
+        <td><select onchange="updateOrder('${esc(o.id)}','payment_status',this.value)">
+          <option value="pending" ${o.payment_status==='pending'?'selected':''}>Pending</option>
+          <option value="paid" ${o.payment_status==='paid'?'selected':''}>Paid</option>
+          <option value="failed" ${o.payment_status==='failed'?'selected':''}>Failed</option>
+          <option value="refunded" ${o.payment_status==='refunded'?'selected':''}>Refunded</option>
+        </select></td>
+        <td><button class="btn btn-danger" type="button" onclick="deleteOrder('${esc(o.id)}','${esc(o.order_number)}')">Hapus</button></td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table></div>` : '<p class="muted">Belum ada pesanan masuk.</p>';
+}
+
+async function updateOrder(id, field, value) {
+  const { error } = await sb.from('orders').update({ [field]: value }).eq('id', id);
+  if (error) return msg('Gagal memperbarui pesanan: ' + errText(error), 'error');
+  msg('Status pesanan diperbarui.', 'success');
+}
+
+async function deleteOrder(id, code) {
+  if (!confirm(`Hapus pesanan ${code} dari daftar?`)) return;
+  const { error } = await sb.from('orders').delete().eq('id', id);
+  if (error) return msg('Gagal menghapus pesanan: ' + errText(error), 'error');
+  await loadOrders();
+  msg(`Pesanan ${code} berhasil dihapus.`, 'success');
+}
+
+/* MANAJEMEN AKUN PELANGGAN (OWNER / ADMIN 2) */
+async function loadAccounts() {
+  if (currentRole !== 'owner') return;
+  const { data, error } = await sb.from('profiles').select('id,email,full_name,phone,role,saved_password,must_change_password,created_at').order('created_at', { ascending: false });
+  if (error) return msg('Gagal memuat data akun pelanggan: ' + errText(error), 'error');
+  allAccounts = (data || []).filter(u => u.role !== 'admin' && u.role !== 'owner');
+  renderAccountsTable();
+}
+
+function renderAccountsTable() {
+  const q = ($('accountSearch')?.value || '').toLowerCase().trim();
+  const rows = allAccounts.filter(u => !q || `${u.email || ''} ${u.full_name || ''} ${u.phone || ''}`.toLowerCase().includes(q));
+  $('accountsTable').innerHTML = rows.length ? `<div class="table-wrap"><table class="table">
+    <thead><tr><th>Nama Pelanggan</th><th>Email</th><th>Nomor HP</th><th>Password Tersimpan</th><th>Status Keamanan</th><th>Aksi</th></tr></thead>
+    <tbody>${rows.map(u => `<tr>
+      <td><b>${esc(u.full_name || 'Pelanggan')}</b></td>
+      <td>${esc(u.email || '-')}</td>
+      <td>${esc(u.phone || '-')}</td>
+      <td>
+        <span id="pwd-mask-${esc(u.id)}" class="pwd-pill">••••••••</span>
+        <span id="pwd-plain-${esc(u.id)}" class="pwd-pill hidden">${esc(u.saved_password || '(Belum tercatat)')}</span>
+        <button class="btn" style="padding:5px 10px;font-size:11.5px" type="button" onclick="togglePwd('${esc(u.id)}',this)">Lihat</button>
+      </td>
+      <td>${u.must_change_password ? '<span style="color:#d97706;font-weight:700">⚠️ Wajib Ganti Password</span>' : '<span style="color:#16a34a;font-weight:700">✓ Aktif Normal</span>'}</td>
+      <td><button class="btn btn-warning" type="button" onclick="resetCustomerPassword('${esc(u.id)}','${esc(u.email || '')}')">Reset Password Acak</button></td>
+    </tr>`).join('')}</tbody>
+  </table></div>` : '<p class="muted">Tidak ada akun pelanggan yang ditemukan.</p>';
+}
+
+function togglePwd(id, btn) {
+  const mask = $('pwd-mask-' + id), plain = $('pwd-plain-' + id);
+  const show = plain.classList.contains('hidden');
+  mask.classList.toggle('hidden', show);
+  plain.classList.toggle('hidden', !show);
+  btn.textContent = show ? 'Sembunyikan' : 'Lihat';
+}
+
+async function resetCustomerPassword(userId, email) {
+  if (currentRole !== 'owner') return;
+  if (!confirm(`Reset password untuk ${email} ke password acak baru?
+Pelanggan akan diwajibkan mengganti password saat login berikutnya.`)) return;
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  let randomPwd = '';
+  for (let i = 0; i < 8; i++) randomPwd += chars[Math.floor(Math.random() * chars.length)];
+
+  try {
+    const { error } = await sb.rpc('owner_reset_customer_password', {
+      target_user_id: userId,
+      new_random_password: randomPwd
+    });
+    if (error) throw error;
+    const banner = $('resetResultBanner');
+    banner.classList.remove('hidden');
+    banner.textContent = `✅ Password untuk ${email} berhasil direset!
+Password Acak Sementara: ${randomPwd}
+(Pelanggan wajib mengganti password baru saat login berikutnya.)`;
+    await loadAccounts();
+  } catch (e) {
+    msg('Gagal mereset password: ' + errText(e), 'error');
+  }
+}
+
+$('loginForm').addEventListener('submit', e => { e.preventDefault(); login(); });
+$('pImageFile').addEventListener('change', () => {
+  const f = $('pImageFile').files[0];
+  if (f) $('pPreview').src = URL.createObjectURL(f);
+});
+$('sLogoFile').addEventListener('change', () => {
+  const f = $('sLogoFile').files[0];
+  if (f) {
+    $('sLogoPreview').src = URL.createObjectURL(f);
+    extractColorsFromLogo(f);
+  }
+});
+
+(async function init() {
+  if (!await requireConfig()) return;
+  const { data: { session } } = await sb.auth.getSession();
+  if (session?.user) {
+    currentUser = session.user;
+    await checkAdmin();
+  } else {
+    msg('Koneksi Supabase siap. Silakan login sebagai Admin atau Owner.', 'success');
+  }
+})();
+</script>
+</body>
+</html>
